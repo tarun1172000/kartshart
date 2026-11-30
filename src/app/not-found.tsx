@@ -11,15 +11,15 @@ export default function NotFound() {
         <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center mb-6 border border-amber-100 dark:border-amber-900/50">
           <Compass className="w-8 h-8 text-amber-500" />
         </div>
-        
+
         <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-4">
           404: Page Not Found
         </h1>
-        
+
         <p className="text-slate-600 dark:text-slate-400 max-w-md mb-8 text-sm sm:text-base">
           We couldn't find the article or page you were looking for. It might have been moved, renamed, or never existed on Kartshart.
         </p>
-        
+
         <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
           <Link
             href="/"

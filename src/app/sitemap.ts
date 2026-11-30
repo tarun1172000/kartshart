@@ -4,6 +4,8 @@ import { Post } from "@/models/Post";
 import { Category } from "@/models/Category";
 import { PostStatus, DEFAULT_SITE_URL } from "@/lib/constants";
 
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = DEFAULT_SITE_URL;
 

@@ -18,7 +18,7 @@ export function Header({ userRole }: HeaderProps) {
   const navLinks = [
     { href: "/blog", label: "Articles", icon: BookOpen },
     { href: "/category/technology", label: "Tech", icon: Compass },
-    { href: "/category/india", label: "India", icon: Compass },
+    { href: "/category/travel", label: "Travel", icon: Compass },
     { href: "/category/business", label: "Business", icon: Compass },
     { href: "/about", label: "About", icon: Info },
     { href: "/contact", label: "Contact", icon: Mail },

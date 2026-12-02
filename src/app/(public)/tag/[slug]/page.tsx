@@ -5,7 +5,9 @@ import connectToDatabase from "@/lib/mongodb";
 import { Post } from "@/models/Post";
 import { PostStatus, DEFAULT_SITE_URL } from "@/lib/constants";
 import { PostCard } from "@/components/public/PostCard";
-import { BreadcrumbsJsonLd } from "@/components/public/JsonLd";
+import { BreadcrumbsJsonLd, CollectionPageJsonLd } from "@/components/public/JsonLd";
+
+export const revalidate = 60;
 
 interface TagPageProps {
   params: Promise<{
@@ -19,11 +21,30 @@ export async function generateMetadata({
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
 
+  await connectToDatabase();
+  const postCount = await Post.countDocuments({
+    tags: decoded.toLowerCase(),
+    status: PostStatus.PUBLISHED,
+  });
+
+  const shouldIndex = postCount > 0;
+
   return {
     title: `Articles Tagged #${decoded}`,
     description: `Browse all articles and essays tagged #${decoded}.`,
     alternates: {
       canonical: `${DEFAULT_SITE_URL}/tag/${slug}`,
+    },
+    robots: {
+      index: shouldIndex,
+      follow: true,
+      googleBot: {
+        index: shouldIndex,
+        follow: true,
+        "max-snippet": -1,
+        "max-image-preview": "large",
+        "max-video-preview": -1,
+      },
     },
   };
 }
@@ -66,6 +87,17 @@ export default async function TagPage({ params }: TagPageProps) {
   return (
     <>
       <BreadcrumbsJsonLd items={breadcrumbs} />
+      {formattedPosts.length > 0 && (
+        <CollectionPageJsonLd
+          url={`${DEFAULT_SITE_URL}/tag/${slug}`}
+          title={`Articles Tagged #${decoded}`}
+          description={`Browse all articles and essays tagged #${decoded}.`}
+          items={formattedPosts.map((p) => ({
+            name: p.title,
+            url: `${DEFAULT_SITE_URL}/blog/${p.slug}`,
+          }))}
+        />
+      )}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
         <div className="space-y-4 max-w-3xl">

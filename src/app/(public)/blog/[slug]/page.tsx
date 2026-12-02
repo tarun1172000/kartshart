@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, Calendar, User, ArrowLeft, Tag, Share2, Globe, ShieldCheck, ExternalLink } from "lucide-react";
+import { Clock, Calendar, User, Tag, Globe, ShieldCheck, ExternalLink } from "lucide-react";
 import connectToDatabase from "@/lib/mongodb";
 import { Post } from "@/models/Post";
-import { Category } from "@/models/Category";
 import { PostStatus, SITE_NAME, DEFAULT_SITE_URL } from "@/lib/constants";
-import { formatDate, getBaseUrl } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { KeyTakeaways } from "@/components/public/KeyTakeaways";
 import { FaqSection } from "@/components/public/FaqSection";
 import { PostCard } from "@/components/public/PostCard";
@@ -71,8 +70,13 @@ export async function generateMetadata({
   return {
     title: cleanTitle,
     description: cleanDescription,
+    keywords: post.tags && post.tags.length > 0 ? post.tags : undefined,
+    category: categoryName,
     alternates: {
       canonical,
+      types: {
+        "text/markdown": `${canonical}.md`,
+      },
     },
     robots: {
       index: post.allowIndex !== false,
@@ -80,10 +84,14 @@ export async function generateMetadata({
       googleBot: {
         index: post.allowIndex !== false,
         follow: post.allowIndex !== false,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
       },
     },
     openGraph: {
       type: "article",
+      locale: post.language === "hi" ? "hi_IN" : "en_US",
       title: cleanTitle,
       description: cleanDescription,
       url: canonical,
@@ -137,6 +145,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   };
   const formattedPublishedDate = formatDate(post.publishedAt);
   const formattedUpdatedDate = formatDate(post.updatedAt);
+  const publishedIso = post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined;
+  const updatedIso = post.updatedAt ? new Date(post.updatedAt).toISOString() : undefined;
+  const hasSignificantUpdate = Boolean(
+    post.publishedAt &&
+      post.updatedAt &&
+      new Date(post.updatedAt).getTime() - new Date(post.publishedAt).getTime() > 3600 * 1000
+  );
   const articleUrl = `${DEFAULT_SITE_URL}/blog/${post.slug}`;
 
   // Related posts from same category
@@ -188,7 +203,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         />
       )}
 
-      {/* JSON-LD Schemas for SEO, AEO, and GEO */}
+      {/* JSON-LD Schemas for SEO, AEO, AI Overviews, and GEO */}
       <ArticleJsonLd
         url={articleUrl}
         title={post.title}
@@ -199,18 +214,32 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         authorName={post.authorName || "Kartshart Editorial Desk"}
         keywords={post.tags}
         articleBody={post.contentText}
+        categoryName={category.name}
+        readingTimeMinutes={post.readingTimeMinutes || 3}
+        language={post.language || "en"}
+        geoFocus={post.geoFocus || []}
       />
       <FaqJsonLd faq={post.faq} />
+      <BreadcrumbsJsonLd items={breadcrumbs} />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-        {/* Back Link & Category */}
-        <div className="flex items-center justify-between text-xs font-semibold mb-8">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>All Articles</span>
-          </Link>
+        {/* Visible Semantic Breadcrumbs & Category */}
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-semibold mb-8">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-slate-500">
+            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/blog" className="hover:text-slate-900 dark:hover:text-white transition-colors">
+              Blog
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link
+              href={`/category/${category.slug}`}
+              className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+            >
+              {category.name}
+            </Link>
+          </nav>
 
           <Link
             href={`/category/${category.slug}`}
@@ -231,7 +260,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </h1>
 
           {/* Speakable / Direct Answer Subtitle */}
-          <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed font-serif italic">
+          <p className="aeo-summary text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed font-serif italic">
             {post.excerpt}
           </p>
 
@@ -239,13 +268,21 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <div className="flex flex-wrap items-center gap-y-3 gap-x-6 py-4 border-y border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-2 text-slate-900 dark:text-slate-200 font-semibold">
               <User className="w-4 h-4 text-amber-500" />
-              <span>{post.authorName || "Kartshart Editorial Desk"}</span>
+              <Link href="/about" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                {post.authorName || "Kartshart Editorial Desk"}
+              </Link>
             </div>
 
             <div className="flex items-center gap-1.5">
               <Calendar className="w-4 h-4" />
-              <span>Published {formattedPublishedDate}</span>
+              <time dateTime={publishedIso}>Published {formattedPublishedDate}</time>
             </div>
+
+            {hasSignificantUpdate && (
+              <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
+                <time dateTime={updatedIso}>Updated {formattedUpdatedDate}</time>
+              </div>
+            )}
 
             <div className="flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-amber-500" />
@@ -342,22 +379,42 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         {/* Dynamic Sidebar Ad */}
         <SidebarAd />
 
-        {/* About Editorial Card */}
+        {/* About Editorial Card (E-E-A-T Trust Signal) */}
         <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-            About the Editorial
-          </span>
+          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Editorial Trust &amp; Standards</span>
+          </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Kartshart brings independent editorial journalism, technology analysis, and curated insights.
+            Kartshart publishes independent, verified analysis and structured buying guides curated for accuracy and clarity.
           </p>
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold">
-            <span className="text-slate-400">Category</span>
-            <Link
-              href={`/category/${category.slug}`}
-              className="text-amber-600 dark:text-amber-400 hover:underline"
-            >
-              {category.name}
-            </Link>
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs font-semibold">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-400">Category</span>
+              <Link
+                href={`/category/${category.slug}`}
+                className="text-amber-600 dark:text-amber-400 hover:underline"
+              >
+                {category.name}
+              </Link>
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
+              <Link href="/about" className="hover:text-amber-600 dark:hover:text-amber-400">
+                Editorial Policy
+              </Link>
+              <Link href="/affiliate-disclosure" className="hover:text-amber-600 dark:hover:text-amber-400">
+                Affiliate Disclosure
+              </Link>
+            </div>
+            <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-medium text-slate-500">
+              <span>AI / LLM Format</span>
+              <a
+                href={`/blog/${post.slug}.md`}
+                className="font-mono text-amber-600 dark:text-amber-400 hover:underline"
+              >
+                View .md
+              </a>
+            </div>
           </div>
         </div>
       </aside>
@@ -366,9 +423,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     {/* Related Articles Strip (Full Width) */}
     {formattedRelated.length > 0 && (
       <section className="pt-16 mt-16 border-t border-slate-200 dark:border-slate-800 space-y-6">
-        <h3 className="font-serif text-2xl font-bold text-slate-900 dark:text-white">
+        <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white">
           Related in {category.name}
-        </h3>
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {formattedRelated.map((rel) => (
             <PostCard key={rel._id} post={rel} variant="compact" />

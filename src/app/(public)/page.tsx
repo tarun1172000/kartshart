@@ -1,16 +1,33 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Sparkles, Compass, TrendingUp, ShieldCheck } from "lucide-react";
+import { ArrowRight, Sparkles, TrendingUp } from "lucide-react";
 import connectToDatabase from "@/lib/mongodb";
 import { Post } from "@/models/Post";
 import { Category } from "@/models/Category";
 import { Ad } from "@/models/Ad";
-import { PostStatus } from "@/lib/constants";
+import { PostStatus, SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION, DEFAULT_SITE_URL } from "@/lib/constants";
 import { ensureDatabaseSeeded } from "@/lib/seed";
 import { PostCard } from "@/components/public/PostCard";
-import { WebsiteJsonLd } from "@/components/public/JsonLd";
+import { WebsiteJsonLd, CollectionPageJsonLd } from "@/components/public/JsonLd";
 import { SidebarAd } from "@/components/public/SidebarAd";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: {
+    absolute: `${SITE_NAME} — ${SITE_TAGLINE}`,
+  },
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: DEFAULT_SITE_URL,
+  },
+  openGraph: {
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    url: DEFAULT_SITE_URL,
+    type: "website",
+  },
+};
 
 export default async function HomePage() {
   await connectToDatabase();
@@ -94,9 +111,25 @@ export default async function HomePage() {
       }
     : null;
 
+  const collectionItems = [
+    ...(formattedFeatured
+      ? [{ name: formattedFeatured.title, url: `${DEFAULT_SITE_URL}/blog/${formattedFeatured.slug}` }]
+      : []),
+    ...formattedLatest.map((p) => ({
+      name: p.title,
+      url: `${DEFAULT_SITE_URL}/blog/${p.slug}`,
+    })),
+  ];
+
   return (
     <>
       <WebsiteJsonLd />
+      <CollectionPageJsonLd
+        url={DEFAULT_SITE_URL}
+        title={`${SITE_NAME} — ${SITE_TAGLINE}`}
+        description={SITE_DESCRIPTION}
+        items={collectionItems}
+      />
 
       <div className="space-y-16 sm:space-y-24 pb-20">
         {/* Brand Hero Banner with Side Ad Right at the Top */}

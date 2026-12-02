@@ -13,6 +13,22 @@ function getJwtSecret(): Uint8Array {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const host = request.headers.get("host")?.toLowerCase() || "";
+
+  // Canonical host redirect: www.kartshart.com -> kartshart.com (301)
+  if (host === "www.kartshart.com") {
+    const canonicalUrl = new URL(request.url);
+    canonicalUrl.protocol = "https:";
+    canonicalUrl.host = "kartshart.com";
+    return NextResponse.redirect(canonicalUrl, 301);
+  }
+
+  // Serve clean Markdown for LLMs when requesting /blog/<slug>.md
+  const mdMatch = pathname.match(/^\/blog\/([^/]+)\.md$/i);
+  if (mdMatch && mdMatch[1]) {
+    const rewriteUrl = new URL(`/api/markdown/${mdMatch[1]}`, request.url);
+    return NextResponse.rewrite(rewriteUrl);
+  }
 
   // Only protect dashboard routes
   if (pathname.startsWith("/dashboard")) {
@@ -49,5 +65,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icon|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
+  ],
 };

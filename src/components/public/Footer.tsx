@@ -21,7 +21,7 @@ export function Footer() {
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm">
               Independent perspectives, in-depth essays, and modern editorial analyses covering Technology, India Stack, Business, and intentional living.
             </p>
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <Link
                 href="/rss.xml"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-900/50 hover:bg-amber-100 transition-colors"
@@ -37,6 +37,14 @@ export function Footer() {
               >
                 <Bot className="w-3 h-3" />
                 <span>llms.txt</span>
+              </Link>
+              <Link
+                href="/llms-full.txt"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 transition-colors"
+                title="Full-Text LLM Knowledge Base"
+              >
+                <Bot className="w-3 h-3" />
+                <span>llms-full.txt</span>
               </Link>
             </div>
           </div>

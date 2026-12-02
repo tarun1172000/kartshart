@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search, Filter, BookOpen } from "lucide-react";
+import { Search, BookOpen } from "lucide-react";
 import connectToDatabase from "@/lib/mongodb";
 import { Post } from "@/models/Post";
 import { Category } from "@/models/Category";
-import { PostStatus, SITE_NAME } from "@/lib/constants";
+import { PostStatus, DEFAULT_SITE_URL } from "@/lib/constants";
 import { PostCard } from "@/components/public/PostCard";
-import { BreadcrumbsJsonLd } from "@/components/public/JsonLd";
+import { BreadcrumbsJsonLd, CollectionPageJsonLd } from "@/components/public/JsonLd";
 import { SidebarAd } from "@/components/public/SidebarAd";
 
-export const metadata: Metadata = {
-  title: "All Articles & Essays",
-  description:
-    "Explore in-depth articles, technology insights, business breakdowns, and cultural perspectives.",
-  alternates: {
-    canonical: "https://kartshart.com/blog",
-  },
-};
+export const revalidate = 60;
 
 interface BlogPageProps {
   searchParams: Promise<{
@@ -25,6 +18,62 @@ interface BlogPageProps {
     tag?: string;
     page?: string;
   }>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: BlogPageProps): Promise<Metadata> {
+  const { q, category: categorySlug, tag, page } = await searchParams;
+  const currentPage = parseInt(page || "1", 10) || 1;
+
+  // Never index thin internal search queries
+  if (q && q.trim()) {
+    return {
+      title: `Search: ${q.trim()}`,
+      description: `Search results for "${q.trim()}" on Kartshart.`,
+      robots: { index: false, follow: true },
+      alternates: { canonical: `${DEFAULT_SITE_URL}/blog` },
+    };
+  }
+
+  let pageTitle = "All Articles & Essays";
+  const pageDesc =
+    "Explore in-depth articles, technology insights, travel guides, business breakdowns, and curated perspectives.";
+  let canonical = `${DEFAULT_SITE_URL}/blog`;
+
+  if (categorySlug) {
+    canonical = `${DEFAULT_SITE_URL}/category/${categorySlug}`;
+    pageTitle = `${categorySlug.charAt(0).toUpperCase() + categorySlug.slice(1)} Articles`;
+  } else if (tag) {
+    canonical = `${DEFAULT_SITE_URL}/tag/${tag}`;
+    pageTitle = `Articles Tagged #${tag}`;
+  } else if (currentPage > 1) {
+    pageTitle = `All Articles & Essays — Page ${currentPage}`;
+    canonical = `${DEFAULT_SITE_URL}/blog?page=${currentPage}`;
+  }
+
+  return {
+    title: pageTitle,
+    description: pageDesc,
+    alternates: { canonical },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-snippet": -1,
+        "max-image-preview": "large",
+        "max-video-preview": -1,
+      },
+    },
+    openGraph: {
+      title: pageTitle,
+      description: pageDesc,
+      url: canonical,
+      type: "website",
+    },
+  };
 }
 
 export default async function BlogArchivePage({
@@ -92,13 +141,27 @@ export default async function BlogArchivePage({
   }));
 
   const breadcrumbs = [
-    { name: "Home", url: "https://kartshart.com" },
-    { name: "Blog", url: "https://kartshart.com/blog" },
+    { name: "Home", url: DEFAULT_SITE_URL },
+    { name: "Blog", url: `${DEFAULT_SITE_URL}/blog` },
   ];
+
+  const archiveUrl =
+    currentPage > 1 && !q && !categorySlug && !tag
+      ? `${DEFAULT_SITE_URL}/blog?page=${currentPage}`
+      : `${DEFAULT_SITE_URL}/blog`;
 
   return (
     <>
       <BreadcrumbsJsonLd items={breadcrumbs} />
+      <CollectionPageJsonLd
+        url={archiveUrl}
+        title="Kartshart Editorial Archive"
+        description="Browse our full collection of articles, guides, and in-depth analyses."
+        items={formattedPosts.map((p) => ({
+          name: p.title,
+          url: `${DEFAULT_SITE_URL}/blog/${p.slug}`,
+        }))}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
         {/* Header Strip */}

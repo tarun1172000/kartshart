@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { DEFAULT_SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "Privacy policy and data handling guidelines for Kartshart.com.",
+  alternates: {
+    canonical: `${DEFAULT_SITE_URL}/privacy`,
+  },
 };
 
 export default function PrivacyPolicyPage() {

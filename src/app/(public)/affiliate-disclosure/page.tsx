@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { DEFAULT_SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Affiliate Disclosure",
   description: "Affiliate disclosure and Amazon Associates Program statement for Kartshart.com.",
+  alternates: {
+    canonical: `${DEFAULT_SITE_URL}/affiliate-disclosure`,
+  },
 };
 
 export default function AffiliateDisclosurePage() {

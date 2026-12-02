@@ -63,7 +63,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       status: PostStatus.PUBLISHED,
       allowIndex: { $ne: false },
     })
-      .select("slug updatedAt publishedAt")
+      .select("slug updatedAt publishedAt coverImageUrl")
+      .sort({ publishedAt: -1 })
       .lean();
 
     const postRoutes: MetadataRoute.Sitemap = posts.map((p: any) => ({
@@ -71,6 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: p.updatedAt || p.publishedAt || new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
+      ...(p.coverImageUrl ? { images: [p.coverImageUrl] } : {}),
     }));
 
     // Categories

@@ -1,19 +1,16 @@
 import { Header } from "@/components/public/Header";
 import { Footer } from "@/components/public/Footer";
 import { TopBannerAd } from "@/components/public/TopBannerAd";
-import { getSessionUser } from "@/lib/auth";
 import connectToDatabase from "@/lib/mongodb";
 import { Ad } from "@/models/Ad";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getSessionUser();
-
   await connectToDatabase();
   const topAd = await Ad.findOne({ placement: "top", status: "active" })
     .sort({ updatedAt: -1 })
@@ -31,7 +28,7 @@ export default async function PublicLayout({
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Header userRole={user?.role} userName={user?.name} />
+      <Header />
       <TopBannerAd initialAd={formattedTopAd} />
       <main className="flex-1">{children}</main>
       <Footer />

@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles, ShieldCheck, Compass, Users, BookOpen } from "lucide-react";
-import { SITE_NAME } from "@/lib/constants";
+import { Sparkles, ShieldCheck, Compass } from "lucide-react";
+import { DEFAULT_SITE_URL } from "@/lib/constants";
+import { AboutPageJsonLd } from "@/components/public/JsonLd";
 
 export const metadata: Metadata = {
   title: "About Us — Editorial Standards & Mission",
   description:
     "Learn about our editorial standards, mission, focus areas, and approach to modern journalism.",
   alternates: {
-    canonical: "https://kartshart.com/about",
+    canonical: `${DEFAULT_SITE_URL}/about`,
   },
 };
 
 export default function AboutPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-16">
+    <>
+      <AboutPageJsonLd />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-16">
       {/* Hero */}
       <div className="space-y-4 text-center sm:text-left border-b border-slate-200 dark:border-slate-800 pb-12">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
@@ -94,6 +97,7 @@ export default function AboutPage() {
           </Link>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

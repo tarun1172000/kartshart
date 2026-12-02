@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Menu, X, BookOpen, Compass, Info, Mail, LayoutDashboard, LogIn } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
@@ -12,8 +12,28 @@ interface HeaderProps {
 
 export function Header({ userRole }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [clientRole, setClientRole] = useState<string | null>(userRole ?? null);
 
-  const isLoggedIn = Boolean(userRole);
+  useEffect(() => {
+    if (userRole !== undefined) {
+      setClientRole(userRole);
+      return;
+    }
+    let mounted = true;
+    fetch("/api/auth/session", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (mounted && data?.authenticated) {
+          setClientRole(data.role || "USER");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [userRole]);
+
+  const isLoggedIn = Boolean(clientRole);
 
   const navLinks = [
     { href: "/blog", label: "Articles", icon: BookOpen },

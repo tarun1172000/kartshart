@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { DEFAULT_SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: "Terms and conditions of use for Kartshart.com.",
+  alternates: {
+    canonical: `${DEFAULT_SITE_URL}/terms`,
+  },
 };
 
 export default function TermsPage() {

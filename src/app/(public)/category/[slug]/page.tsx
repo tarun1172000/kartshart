@@ -7,7 +7,9 @@ import { Category } from "@/models/Category";
 import { Post } from "@/models/Post";
 import { PostStatus, DEFAULT_SITE_URL } from "@/lib/constants";
 import { PostCard } from "@/components/public/PostCard";
-import { BreadcrumbsJsonLd } from "@/components/public/JsonLd";
+import { BreadcrumbsJsonLd, CollectionPageJsonLd } from "@/components/public/JsonLd";
+
+export const revalidate = 60;
 
 interface CategoryPageProps {
   params: Promise<{
@@ -42,6 +44,17 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical: `${DEFAULT_SITE_URL}/category/${category.slug}`,
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-snippet": -1,
+        "max-image-preview": "large",
+        "max-video-preview": -1,
+      },
     },
     openGraph: {
       title,
@@ -92,6 +105,15 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   return (
     <>
       <BreadcrumbsJsonLd items={breadcrumbs} />
+      <CollectionPageJsonLd
+        url={`${DEFAULT_SITE_URL}/category/${category.slug}`}
+        title={category.seoTitle || `${category.name} Articles`}
+        description={category.seoDescription || category.description || `Browse articles in ${category.name}.`}
+        items={formattedPosts.map((p) => ({
+          name: p.title,
+          url: `${DEFAULT_SITE_URL}/blog/${p.slug}`,
+        }))}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
         <div className="space-y-4 max-w-3xl">

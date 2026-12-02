@@ -21,14 +21,15 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   metadataBase: new URL(DEFAULT_SITE_URL),
   title: {
-    default: SITE_TAGLINE,
-    template: "%s",
+    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  authors: [{ name: "Editorial Desk", url: DEFAULT_SITE_URL }],
-  creator: "Editorial Desk",
-  publisher: "Editorial Desk",
+  category: "News & Editorial",
+  authors: [{ name: "Kartshart Editorial Desk", url: `${DEFAULT_SITE_URL}/about` }],
+  creator: "Kartshart Editorial Desk",
+  publisher: SITE_NAME,
   formatDetection: {
     email: false,
     address: false,
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: DEFAULT_SITE_URL,
     siteName: SITE_NAME,
-    title: SITE_TAGLINE,
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
     images: [
       {
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_TAGLINE,
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
     creator: "@kartshart",
     images: [
@@ -77,7 +78,6 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: DEFAULT_SITE_URL,
     types: {
       "application/rss+xml": `${DEFAULT_SITE_URL}/rss.xml`,
     },
@@ -102,6 +102,8 @@ export default function RootLayout({
           {...({ value: "2c463398-92f9-426e-8814-060f1fa72f45" } as any)}
         />
         <link rel="alternate" type="application/rss+xml" title="Kartshart RSS Feed" href="/rss.xml" />
+        <link rel="alternate" type="text/plain" title="Kartshart LLMs.txt" href="/llms.txt" />
+        <link rel="alternate" type="text/plain" title="Kartshart Full LLM Context" href="/llms-full.txt" />
         <link rel="author" href="/about" />
         
         {/* Google AdSense */}
